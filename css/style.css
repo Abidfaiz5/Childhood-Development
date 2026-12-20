@@ -108,6 +108,8 @@ i[data-icon] svg { width: 100%; height: 100%; }
 .crumbs { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; min-width: 0; }
 .crumbs i[data-icon] { width: 14px; height: 14px; }
 .crumbs b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.topbar-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-meta::before { content: "·"; margin-right: 6px; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; font-weight: 500; }
 .status-pill .dot { width: 8px; height: 8px; border-radius: 999px; background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.18); }
@@ -131,7 +133,7 @@ i[data-icon] svg { width: 100%; height: 100%; }
 .btn-dark:hover { background: var(--ink-2); }
 .btn:focus-visible, .tabs a:focus-visible, .side-nav a:focus-visible, .chip:focus-visible, .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.tabs { display: none; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs a {
   flex-shrink: 0; text-decoration: none; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 13px;
@@ -308,6 +310,8 @@ section[id^="view-"] { display: flex; flex-direction: column; gap: 18px; animati
 .sidebar-overlay { display: none; }
 @media (max-width: 767px) {
   .main { margin-left: 0; }
+  .tabs { display: flex; }
+  .topbar-meta { display: none; }
   .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer; flex-shrink: 0; }
   .topbar { padding: 0 14px; }
   .status-pill { padding: 5px 10px; font-size: 12px; }
