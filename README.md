@@ -46,6 +46,13 @@ python3 -m http.server 8000
 # open http://localhost:8000/
 ```
 
+## Tests
+
+```bash
+node tests/unit_calc.js js/app.js     # calculator + data checks
+python3 tests/e2e.py .                # browser tests (Playwright); chat webhook is mocked
+```
+
 ## Deploy
 
 Static files only — host on any static host (GitHub Pages, or the project

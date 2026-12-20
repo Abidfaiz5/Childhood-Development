@@ -17,3 +17,17 @@ header.app-header .text-secondary { color: rgba(255,255,255,0.8) !important; }
 
 /* --- Highlighted AI chat input (special feature) --- */
 .chat-form-highlight { box-shadow: 0 0 0 2px rgba(15,118,110,0.45), 0 4px 14px rgba(15,118,110,0.18) !important; }
+
+/* --- Mobile: off-canvas sidebar with menu button (< 768px) --- */
+.menu-toggle { display: none; }
+.sidebar-overlay { display: none; }
+@media (max-width: 767px) {
+  .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-right: 8px; border-radius: 8px; background: rgba(255,255,255,0.12); color: #fff; border: 0; flex-shrink: 0; }
+  header.app-header { padding-left: 12px !important; padding-right: 12px !important; }
+  header.app-header .uppercase.tracking-wider { display: none; }
+  aside.app-sidebar { transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: none; }
+  body.sidebar-open aside.app-sidebar { transform: translateX(0); box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+  body.sidebar-open .sidebar-overlay { display: block; position: fixed; inset: 56px 0 0 0; background: rgba(4,47,46,0.45); z-index: 39; }
+  body > div.pl-64 { padding-left: 0 !important; }
+  html, body { overflow-x: hidden; }
+}

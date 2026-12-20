@@ -29,7 +29,11 @@ function badge(label) {
     "Directory": "bg-surface-container-high text-secondary border border-outline-variant/40",
     "To verify": "bg-error-container/40 text-error border border-error/20",
     "News report": "bg-surface-container-high text-secondary border border-outline-variant/40",
-    "Assumption": "bg-surface-container-high text-secondary border border-outline-variant/40"
+    "Assumption": "bg-surface-container-high text-secondary border border-outline-variant/40",
+    "Fees confirmed": "bg-primary-container/20 text-primary border border-primary/30",
+    "Fee confirmed": "bg-primary-container/20 text-primary border border-primary/30",
+    "Fees to verify": "bg-error-container/40 text-error border border-error/20",
+    "Directory listing": "bg-surface-container-high text-secondary border border-outline-variant/40"
   }[label] || "bg-surface-container-high text-secondary border border-outline-variant/40";
   return '<span class="font-caption text-caption px-space-xs py-0.5 rounded border ' + cls + '">' + esc(label) + "</span>";
 }
@@ -458,6 +462,36 @@ function styleDarkHeader() {
   }
 }
 
+function buildMobileMenu() {
+  var header = document.querySelector("header");
+  var aside = document.querySelector("aside");
+  if (!header || !aside || document.getElementById("menuToggle")) return;
+  aside.classList.add("app-sidebar");
+  aside.id = aside.id || "appSidebar";
+  var btn = document.createElement("button");
+  btn.id = "menuToggle";
+  btn.type = "button";
+  btn.className = "menu-toggle";
+  btn.setAttribute("aria-label", "Open menu");
+  btn.setAttribute("aria-controls", aside.id);
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = '<span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>';
+  header.firstElementChild.insertBefore(btn, header.firstElementChild.firstChild);
+  var overlay = document.createElement("div");
+  overlay.className = "sidebar-overlay";
+  document.body.appendChild(overlay);
+  function setOpen(open) {
+    document.body.classList.toggle("sidebar-open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+  btn.addEventListener("click", function () { setOpen(!document.body.classList.contains("sidebar-open")); });
+  overlay.addEventListener("click", function () { setOpen(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+  /* close after picking a view */
+  aside.addEventListener("click", function (e) { if (e.target.closest("a[data-path], li")) setOpen(false); });
+}
+
 function buildCitySelector() {
   var form = document.getElementById("chatForm");
   if (!form || document.getElementById("citySelect")) return;
@@ -647,6 +681,7 @@ document.addEventListener("DOMContentLoaded", function () {
      onsubmit in index.html — do NOT add a second submit listener here,
      or every question would post twice. */
   styleDarkHeader();
+  buildMobileMenu();
   buildCitySelector();
   renderSuggested();
   buildChatHighlight();
@@ -657,6 +692,15 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 /* ---------- report generation ---------- */
+/* Map any badge label to one of the report's CSS classes. */
+function badgeClass(label) {
+  var l = String(label).toLowerCase();
+  if (l.indexOf("verify") !== -1) return "toverify";
+  if (l.indexOf("confirmed") !== -1) return "confirmed";
+  if (l.indexOf("directory") !== -1) return "directory";
+  if (l.indexOf("news") !== -1) return "news";
+  return "assumption";
+}
 function reportRow(label, value) {
   return '<tr><td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-weight:600;width:38%">' + esc(label) + '</td><td style="padding:8px 10px;border-bottom:1px solid #e2e8f0">' + esc(value) + "</td></tr>";
 }
@@ -692,13 +736,13 @@ function buildReportHtml() {
     + "<div><b>59.4%</b> Punjab children aged 36–59 months developmentally on track (ECDI) <span class='badge confirmed'>Confirmed</span></div>"
     + "<div><b>18.9%</b> children aged 3–5 enrolled in early childhood education, Pakistan <span class='badge confirmed'>Confirmed</span></div></div>";
   h += "<p>Only 3 of the 10 mapped providers publish any price at all. The recommended first location is <strong>Johar Town</strong> (emerging, open), with DHA as a premium alternative. "
-    + "On the Standard model (" + calc.therapists + " therapists, fee Rs " + calc.fee.toLocaleString("en-PK") + ", " + calc.occupancy + "% occupancy), monthly revenue is <strong>" + rs(r.revenue) + "</strong> against operating cost <strong>" + rs(r.cost) + "</strong> — a monthly <strong>" + (r.profit >= 0 ? "profit" : "loss") + " of " + rs(r.profit) + "</strong>. Break-even is <strong>" + r.beSessions + " sessions / month (" + r.beChildren + " active children)</strong>.</p>";
+    + "On the " + (calcPreset === "custom" ? "custom settings" : PRESETS[calcPreset].label + " model") + " (" + calc.therapists + " therapists, fee Rs " + calc.fee.toLocaleString("en-PK") + ", " + calc.occupancy + "% occupancy), monthly revenue is <strong>" + rs(r.revenue) + "</strong> against operating cost <strong>" + rs(r.cost) + "</strong> — a monthly <strong>" + (r.profit >= 0 ? "profit" : "loss") + " of " + rs(r.profit) + "</strong>. Break-even is <strong>" + r.beSessions + " sessions / month (" + r.beChildren + " active children)</strong>.</p>";
 
   /* Market */
   h += "<h2>2. Market Research</h2>";
   h += "<h3>Key indicators</h3><table><tr><th>Indicator</th><th>Value</th><th>Status</th></tr>";
   INDICATORS.forEach(function (k) {
-    h += "<tr><td>" + esc(k.label) + "<br><span class='sub'>" + esc(k.note) + "</span></td><td><strong>" + esc(k.value) + "</strong></td><td><span class='badge " + k.badge.toLowerCase().replace(/ /g, "") + "'>" + esc(k.badge) + "</span></td></tr>";
+    h += "<tr><td>" + esc(k.label) + "<br><span class='sub'>" + esc(k.note) + "</span></td><td><strong>" + esc(k.value) + "</strong></td><td><span class='badge " + badgeClass(k.badge) + "'>" + esc(k.badge) + "</span></td></tr>";
   });
   h += "</table>";
   h += "<h3>ECDI on-track — children aged 36–59 months</h3><table><tr><th>Province</th><th>On track</th></tr>";
@@ -714,12 +758,12 @@ function buildReportHtml() {
   h += "<table><tr><th>#</th><th>Centre</th><th>Area</th><th>Services</th><th>Fees</th><th>Status</th></tr>";
   COMPETITORS.forEach(function (c, i) {
     var fees = c.fees.map(function (f) { return esc(f.label) + ": <strong>" + esc(f.value) + "</strong>" + (f.was ? " <s>" + esc(f.was) + "</s>" : ""); }).join("<br>");
-    h += "<tr><td>" + (i + 1) + "</td><td><strong>" + esc(c.name) + "</strong><br><span class='sub'>" + esc(c.notes) + "<br>Source: " + esc(c.source) + "</span></td><td>" + esc(c.area) + "</td><td>" + c.services.map(esc).join(", ") + "</td><td>" + fees + "</td><td><span class='badge " + c.badge.toLowerCase().replace(/ /g, "") + "'>" + esc(c.badge) + "</span></td></tr>";
+    h += "<tr><td>" + (i + 1) + "</td><td><strong>" + esc(c.name) + "</strong><br><span class='sub'>" + esc(c.notes) + "<br>Source: " + esc(c.source) + "</span></td><td>" + esc(c.area) + "</td><td>" + c.services.map(esc).join(", ") + "</td><td>" + fees + "</td><td><span class='badge " + badgeClass(c.badge) + "'>" + esc(c.badge) + "</span></td></tr>";
   });
   h += "</table><p class='sub'>Only 3 of 10 publish any price at all. Fees no centre publishes are shown as To verify — never as confirmed prices.</p>";
   h += "<h3>Pricing benchmark — published only, seen 18 Nov 2026</h3><table><tr><th>Item</th><th>Value</th><th>Status</th></tr>";
   BENCHMARKS.forEach(function (b) {
-    h += "<tr><td>" + esc(b.item) + "</td><td><strong>" + esc(b.value) + "</strong></td><td><span class='badge " + b.badge.toLowerCase().replace(/ /g, "") + "'>" + esc(b.badge) + "</span></td></tr>";
+    h += "<tr><td>" + esc(b.item) + "</td><td><strong>" + esc(b.value) + "</strong></td><td><span class='badge " + badgeClass(b.badge) + "'>" + esc(b.badge) + "</span></td></tr>";
   });
   h += "</table>";
 
