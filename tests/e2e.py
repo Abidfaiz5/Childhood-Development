@@ -60,10 +60,16 @@ try:
             others_hidden = all(not pg.is_visible("#" + s) for s in
                                 ["view-chat","view-market","view-competitors","view-feasibility","view-location","view-services","view-reports"] if s != sec)
             check(f"Nav → {path}", pg.is_visible("#" + sec) and others_hidden)
+            check(f"Title updates for {path}", pg.inner_text("#pageTitle") != "")
 
         # Module content counts
         check("Desktop: no menu button, sidebar visible", not pg.is_visible("#menuToggle") and pg.is_visible("aside"))
-        check("Dashboard: 'Fees to verify' badge is red (text-error)", pg.locator("#competitorsView span.text-error", has_text="Fees to verify").count() == 3)
+        check("Dashboard: 'Fees to verify' badge is red (text-error)", pg.locator("#competitorsView span.badge.toverify", has_text="Fees to verify").count() == 1)
+        check("Icons render as SVG (no raw icon names)", pg.locator("i[data-icon] svg").count() >= 10 and "chat_bubble" not in pg.inner_text("body"))
+        check("Competitors: no Lahore data", "Lahore" not in pg.inner_text("#competitorsView") and "Johar" not in pg.inner_text("#locationView"))
+        check("Location recommends Madina Town", "Madina Town first" in pg.inner_text("#locationView"))
+        check("Overview KPIs rendered (4)", pg.locator("#kpiRow .kpi").count() == 4)
+        check("Fee chart rendered (8 bars)", pg.locator("#feeChartCard .hbar").count() == 8)
         check("Competitors: 10 cards", pg.locator("#competitorsView >> text=/ 10").count() == 10)
         check("Services: 12 rendered", pg.locator("#servicesView >> text=Professional:").count() == 12)
         check("Location: 6 areas", pg.locator("#locationView >> text=Mapped:").count() == 6)

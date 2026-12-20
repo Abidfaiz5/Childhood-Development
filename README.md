@@ -2,42 +2,45 @@
 
 AI Consultancy Brain for planning, feasibility modelling, and establishing a
 specialized pediatric intervention and neurodevelopmental therapy centre in
-Lahore, Pakistan.
+Faisalabad, Punjab (then the rest of Punjab).
 
 ## Structure
 
 ```
-index.html      — dashboard shell (Stitch design, unchanged layout)
-css/style.css   — base styles
-js/app.js       — live chat, module data, feasibility calculator
-DESIGN.md       — Stitch design system (colours, type, spacing)
-screen.png      — reference screenshot of the Stitch design
-build.py        — regenerates index.html from the Stitch export (code.html)
+index.html      — dashboard shell (sidebar, tabs, overview + AI advisor card)
+css/style.css   — plain CSS design system (no framework, no CDN)
+js/app.js       — Faisalabad data, module views, feasibility calculator, live chat, report
+tests/          — unit + browser tests
 ```
+
+Design: adapted from the "Finance Dashboard Workspace" pattern on 21st.dev
+(https://21st.dev/@wrapcoders/components/finance-dashboard-workspace) —
+light zinc canvas, white rounded cards, black pill actions, tab row and one
+dark highlight card (the AI advisor). Icons are inline SVG.
 
 ## How it works
 
-- **Chat (Home)** — talks to the live AI through the n8n webhook
-  (`https://n8n.urdubazars.com/webhook/consultancy-demo-chat`, Groq
-  `openai/gpt-oss-20b`). Replies in ~7 seconds. On failure it shows an
-  honest connection error — never a fake reply.
-- **Market Research** — verified Lahore indicators (18 Nov 2026), ECDI by
-  province, Pakistan context. No Lahore market-size figure is invented.
-- **Competitors** — 10 mapped Lahore centres with services, fees and
-  verification badges (Confirmed / Directory / To verify / News report).
-- **Feasibility** — working calculator (Lean / Standard / Package presets,
-  sliders). Revenue uses the exact product; rent is a placeholder.
-- **Location** — 6 Lahore areas with verdicts; Johar Town recommended first.
+- **Overview (Home)** — KPIs, Faisalabad fee benchmark chart, providers by
+  area, feasibility snapshot, and the AI advisor. The chat talks to the live
+  n8n webhook (`https://n8n.urdubazars.com/webhook/consultancy-demo-chat`,
+  Groq). On failure it shows an honest connection error — never a fake reply.
+- **Market Research** — Faisalabad Census 2023 figures, directory fee ranges,
+  ECDI by province, Faisalabad and Pakistan context.
+- **Competitors** — 10 mapped Faisalabad providers (centres, clinics, public
+  programmes) with services, listed fees and verification badges.
+- **Feasibility** — calculator (Lean / Standard / Package presets, sliders).
+- **Location** — 6 Faisalabad areas; Madina Town recommended first (hypothesis).
 - **Services** — 12-service blueprint with the clinical boundary.
-- **Reports** — revenue lines and the full source list.
+- **Reports** — downloadable report, revenue lines and the full source list.
 
 ## Data rules
 
-- Every figure carries its verification badge. To-verify figures are never
-  shown as confirmed prices.
-- No personal data, no agency branding, no "At a glance" table.
-- Research date: 18 Nov 2026. Sources are public websites / directories
-  only — no site visits, calls, or review-mining yet.
+- Every figure carries its verification badge (Confirmed / Directory /
+  News report / To verify / Assumption). To-verify figures are never shown
+  as confirmed prices.
+- Research date: 20 Dec 2026. Sources are public websites, directories
+  (Marham, Oladoc) and news only — no site visits or calls yet.
+- Rent, salaries and other costs in the calculator are assumptions.
 
 ## Run locally
 

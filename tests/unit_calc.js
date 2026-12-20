@@ -3,8 +3,8 @@ const fs = require("fs"), vm = require("vm"), assert = require("assert");
 const src = fs.readFileSync(process.argv[2], "utf8");
 const ctx = { document: { addEventListener() {}, getElementById() { return null; } }, window: {}, console };
 vm.createContext(ctx);
-vm.runInContext(src + "\n;this.__x={badgeClass,calcResults,esc,rs,PRESETS,COMPETITORS,SOURCES,SERVICES,LOCATIONS};", ctx);
-const { badgeClass, calcResults, esc, rs, PRESETS, COMPETITORS, SOURCES, SERVICES, LOCATIONS } = ctx.__x;
+vm.runInContext(src + "\n;this.__x={BENCHMARKS,badgeClass,calcResults,esc,rs,PRESETS,COMPETITORS,SOURCES,SERVICES,LOCATIONS};", ctx);
+const { BENCHMARKS, badgeClass, calcResults, esc, rs, PRESETS, COMPETITORS, SOURCES, SERVICES, LOCATIONS } = ctx.__x;
 let pass = 0, fail = 0;
 function t(name, fn) { try { fn(); pass++; console.log("PASS", name); } catch (e) { fail++; console.log("FAIL", name, "—", e.message); } }
 
@@ -30,10 +30,19 @@ t("rs() formatting", () => assert.ok(/^Rs 648,000$/.test(rs(648000)), rs(648000)
 t("10 competitors (UI says '/ 10')", () => assert.strictEqual(COMPETITORS.length, 10));
 t("12 services", () => assert.strictEqual(SERVICES.length, 12));
 t("6 locations", () => assert.strictEqual(LOCATIONS.length, 6));
-t("'Only 3 of 10 publish any price' claim", () => {
+t("7 of 10 providers have a listed fee (matches Competitors intro)", () => {
   const n = COMPETITORS.filter(c => c.fees.some(f => /Rs\s?\d/.test(f.value))).length;
-  assert.strictEqual(n, 3, "actually " + n + " publish a Rs price: " + COMPETITORS.filter(c => c.fees.some(f => /Rs\s?\d/.test(f.value))).map(c => c.name).join(", "));
+  assert.strictEqual(n, 7);
 });
+t("No Lahore provider or area left in Faisalabad data", () => {
+  const blob = JSON.stringify([COMPETITORS, LOCATIONS, SERVICES]);
+  assert.ok(!/Lahore|Johar|DHA|Bahria|Gulberg II/.test(blob), "Lahore reference found");
+});
+t("Every competitor source has a URL in SOURCES", () => {
+  const names = new Set(SOURCES.map(s => s.name));
+  COMPETITORS.forEach(c => assert.ok(names.has(c.source), "missing source: " + c.source));
+});
+t("Benchmarks: min <= max and inside chart scale", () => BENCHMARKS.forEach(b => assert.ok(b.min <= b.max && b.max <= 4000, b.item)));
 t("All SOURCES urls are https", () => SOURCES.forEach(s => assert.ok(s.url.startsWith("https://"), s.url)));
 t("Competitor badges have a report CSS class", () => {
   const known = ["toverify","confirmed","directory","news","assumption"];
