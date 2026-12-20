@@ -70,9 +70,14 @@ try:
         check("Location recommends Madina Town", "Madina Town first" in pg.inner_text("#locationView"))
         check("Overview KPIs rendered (4)", pg.locator("#kpiRow .kpi").count() == 4)
         check("Fee chart rendered (8 bars)", pg.locator("#feeChartCard .hbar").count() == 8)
-        check("Competitors: 10 cards", pg.locator("#competitorsView >> text=/ 10").count() == 10)
+        check("Competitors: 10 rows", pg.locator("#competitorsView details.comp-row").count() == 10)
+        check("No fake status / internal labels", all(t not in pg.inner_text("body") for t in ["AI connected", "Phase 1", "Growth framework"]))
         check("Services: 12 rendered", pg.locator("#servicesView >> text=Professional:").count() == 12)
         check("Location: 6 areas", pg.locator("#locationView >> text=Mapped:").count() == 6)
+
+        pg.click('nav a[data-path="competitors"]')
+        pg.click("#competitorsView details.comp-row >> nth=0 >> summary")
+        check("Competitor row expands to show source", pg.locator("#competitorsView details.comp-row[open] .src a").count() == 1)
 
         # Feasibility calculator
         pg.click('nav a[data-path="feasibility"]')

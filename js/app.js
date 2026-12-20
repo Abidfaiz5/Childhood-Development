@@ -374,23 +374,36 @@ function renderMarket() {
 }
 
 /* ---------- Competitors ---------- */
+/* Main fee shown in the list: the first fee with a rupee figure, else "To verify". */
+function mainFee(c) {
+  if (badgeClass(c.badge) === "toverify") return "To verify";
+  for (var i = 0; i < c.fees.length; i++) if (/Rs\s?\d/.test(c.fees[i].value)) return c.fees[i].value.replace(" (listing)", "");
+  return "To verify";
+}
+
 function renderCompetitors() {
-  var priced = COMPETITORS.filter(function (c) { return c.fees.some(function (f) { return /Rs\s?\d/.test(f.value); }); }).length;
-  var h = intro(COMPETITORS.length + " Faisalabad centres, clinics and public programmes mapped, " + RESEARCH_DATE + ". " + priced + " of " + COMPETITORS.length + " have a listed fee (directory, not their own price list). Fees nobody publishes are shown as To verify — never as confirmed prices.");
-  h += '<div class="grid-2">';
+  var priced = COMPETITORS.filter(function (c) { return mainFee(c) !== "To verify"; }).length;
+  var h = intro(COMPETITORS.length + " providers in Faisalabad · " + priced + " have a listed fee. Tap a row for details and source.");
+  h += '<div class="card comp-list">';
   COMPETITORS.forEach(function (c, i) {
-    h += '<div class="card comp-card">'
-      + '<div class="comp-head"><div><span class="comp-index">' + (i + 1) + " / " + COMPETITORS.length + '</span><div class="comp-name">' + esc(c.name) + '</div><div class="comp-area">' + esc(c.area) + "</div></div>" + badge(c.badge) + "</div>"
+    var shown = c.services.slice(0, 2), more = c.services.length - shown.length;
+    h += '<details class="comp-row">'
+      + '<summary>'
+      + '<span class="comp-num">' + (i + 1) + "</span>"
+      + '<span class="comp-main"><span class="comp-name">' + esc(c.name) + '</span><span class="comp-area">' + esc(c.area) + "</span></span>"
+      + '<span class="comp-svcs">' + shown.map(function (s) { return '<span class="chip">' + esc(s) + "</span>"; }).join("") + (more > 0 ? '<span class="chip chip-more">+' + more + "</span>" : "") + "</span>"
+      + '<span class="comp-fee">' + esc(mainFee(c)) + "</span>"
+      + '<span class="comp-badge">' + badge(c.badge) + "</span>"
+      + '<span class="comp-caret" aria-hidden="true">' + icon("chevron") + "</span>"
+      + "</summary>"
+      + '<div class="comp-detail">'
+      + '<p class="note">' + esc(c.notes) + "</p>"
       + '<div class="chips">' + c.services.map(function (s) { return '<span class="chip">' + esc(s) + "</span>"; }).join("") + "</div>"
       + '<div class="fees">' + c.fees.map(function (f) { return '<div class="fee-row"><span class="muted">' + esc(f.label) + "</span><b>" + esc(f.value) + "</b></div>"; }).join("") + "</div>"
-      + '<p class="note">' + esc(c.notes) + "</p>"
-      + sourceLink(c.source) + "</div>";
+      + sourceLink(c.source)
+      + "</div></details>";
   });
   h += "</div>";
-  h += '<div class="card">' + cardHead("Pricing benchmark — published only", "Seen " + RESEARCH_DATE)
-    + '<div class="rows">' + BENCHMARKS.map(function (b) {
-        return '<div class="row"><span class="row-label">' + esc(b.item) + ' <span class="muted small">· ' + esc(b.src) + '</span></span><span class="row-value">' + esc(b.value) + badge(b.badge) + "</span></div>";
-      }).join("") + "</div></div>";
   document.getElementById("competitorsView").innerHTML = h;
 }
 
@@ -572,10 +585,10 @@ function buildMobileMenu() {
   btn.addEventListener("click", function () { setOpen(!document.body.classList.contains("sidebar-open")); });
   if (overlay) overlay.addEventListener("click", function () { setOpen(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
-  aside.addEventListener("click", function (e) { if (e.target.closest("a[data-path], li")) setOpen(false); });
+  aside.addEventListener("click", function (e) { if (e.target.closest("a[data-path]")) setOpen(false); });
 }
 
-/* ---------- city selector, suggestions, framework ---------- */
+/* ---------- city selector, suggestions ---------- */
 function buildCitySelector() {
   var sel = document.getElementById("citySelect");
   if (!sel) return;
@@ -595,19 +608,6 @@ function renderSuggested() {
   row.innerHTML = qs.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + "</button>"; }).join("");
   row.querySelectorAll("button[data-q]").forEach(function (b) {
     b.addEventListener("click", function () { injectPrompt(b.getAttribute("data-q")); });
-  });
-}
-
-var FRAMEWORK_GOTO = ["chat", "market-research", "competitors", "feasibility", "location", "reports", "reports"];
-function activateFrameworkSteps() {
-  document.querySelectorAll("aside ol li").forEach(function (li, i) {
-    var path = FRAMEWORK_GOTO[i] || "chat";
-    li.classList.add("framework-step");
-    li.setAttribute("role", "button");
-    li.setAttribute("tabindex", "0");
-    li.setAttribute("title", "Open " + VIEW_TITLES[path]);
-    li.addEventListener("click", function () { showView(path); });
-    li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showView(path); } });
   });
 }
 
@@ -686,7 +686,6 @@ document.addEventListener("DOMContentLoaded", function () {
   buildMobileMenu();
   buildCitySelector();
   renderSuggested();
-  activateFrameworkSteps();
   showView("chat");
 });
 

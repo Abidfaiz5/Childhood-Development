@@ -3,8 +3,8 @@ const fs = require("fs"), vm = require("vm"), assert = require("assert");
 const src = fs.readFileSync(process.argv[2], "utf8");
 const ctx = { document: { addEventListener() {}, getElementById() { return null; } }, window: {}, console };
 vm.createContext(ctx);
-vm.runInContext(src + "\n;this.__x={BENCHMARKS,badgeClass,calcResults,esc,rs,PRESETS,COMPETITORS,SOURCES,SERVICES,LOCATIONS};", ctx);
-const { BENCHMARKS, badgeClass, calcResults, esc, rs, PRESETS, COMPETITORS, SOURCES, SERVICES, LOCATIONS } = ctx.__x;
+vm.runInContext(src + "\n;this.__x={mainFee,BENCHMARKS,badgeClass,calcResults,esc,rs,PRESETS,COMPETITORS,SOURCES,SERVICES,LOCATIONS};", ctx);
+const { mainFee, BENCHMARKS, badgeClass, calcResults, esc, rs, PRESETS, COMPETITORS, SOURCES, SERVICES, LOCATIONS } = ctx.__x;
 let pass = 0, fail = 0;
 function t(name, fn) { try { fn(); pass++; console.log("PASS", name); } catch (e) { fail++; console.log("FAIL", name, "—", e.message); } }
 
@@ -30,9 +30,9 @@ t("rs() formatting", () => assert.ok(/^Rs 648,000$/.test(rs(648000)), rs(648000)
 t("10 competitors (UI says '/ 10')", () => assert.strictEqual(COMPETITORS.length, 10));
 t("12 services", () => assert.strictEqual(SERVICES.length, 12));
 t("6 locations", () => assert.strictEqual(LOCATIONS.length, 6));
-t("7 of 10 providers have a listed fee (matches Competitors intro)", () => {
-  const n = COMPETITORS.filter(c => c.fees.some(f => /Rs\s?\d/.test(f.value))).length;
-  assert.strictEqual(n, 7);
+t("List fee never contradicts a 'To verify' badge", () => {
+  COMPETITORS.forEach(c => { if (badgeClass(c.badge) === "toverify") assert.strictEqual(mainFee(c), "To verify", c.name); });
+  assert.strictEqual(COMPETITORS.filter(c => mainFee(c) !== "To verify").length, 6);
 });
 t("No Lahore provider or area left in Faisalabad data", () => {
   const blob = JSON.stringify([COMPETITORS, LOCATIONS, SERVICES]);
